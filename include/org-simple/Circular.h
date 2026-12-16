@@ -27,7 +27,16 @@
 
 namespace org::simple {
 
-enum class WrappingType { BIT_MASK, MODULO };
+enum class WrappingType {
+  /**
+   * Bit mask is for buffers that have a capacity that is a power of two.
+   */
+  BIT_MASK,
+  /**
+   * Module of for buffers with an arbitrary size
+   */
+  MODULO
+};
 
 template <WrappingType wrappingType, typename size_type>
 struct CircularAlgoBase {
@@ -35,27 +44,25 @@ struct CircularAlgoBase {
 
   static constexpr size_type elementsForMask(size_t mask) {
     if constexpr (wrappingType == WrappingType::BIT_MASK) {
-      return mask  + 1;
-    }
-    else {
+      return mask + 1;
+    } else {
       return mask;
     }
   }
   static constexpr size_type maskForElements(size_t elements) {
     if constexpr (wrappingType == WrappingType::BIT_MASK) {
       return allocationForElements(elements) - static_cast<size_type>(1);
-    }
-    else {
+    } else {
       return elements;
     }
   }
 
   static constexpr size_type allocationForElements(size_t elements) {
     if constexpr (wrappingType == WrappingType::BIT_MASK) {
-      constexpr size_type maxElements = std::bit_floor(std::numeric_limits<size_type>::max());
+      constexpr size_type maxElements =
+          std::bit_floor(std::numeric_limits<size_type>::max());
       return std::bit_ceil(std::min(elements, maxElements));
-    }
-    else {
+    } else {
       return elements;
     }
   }
@@ -111,8 +118,7 @@ struct CircularAlgoBase {
   unsafe_diff(size_type hi, size_type lo, size_t mask) {
     if constexpr (wrappingType == WrappingType::BIT_MASK) {
       return (hi > lo ? hi : hi + mask + 1) - lo;
-    }
-    else {
+    } else {
       return (hi > lo ? hi : hi + mask) - lo;
     }
   }
@@ -121,17 +127,15 @@ struct CircularAlgoBase {
                                                 size_t mask) {
     return unsafe_diff(hi, lo, mask);
   }
-
 };
 
-
-template <typename size_type = size_t>
-struct CircularBase {
+template <typename size_type = size_t> struct CircularBase {
 
   template <WrappingType wrappingType> struct Metric {
     typedef CircularAlgoBase<wrappingType, size_type> circular;
 
-    explicit Metric(size_t elements) : mask_(circular::maskForElements(elements)) {}
+    explicit Metric(size_t elements)
+        : mask_(circular::maskForElements(elements)) {}
 
     size_type elements() const { return circular::elementsForMask(mask_); }
 
@@ -190,11 +194,14 @@ struct CircularBase {
 
   template <WrappingType wrappingType, size_type ELEMENTS> struct FixedMetric {
     typedef CircularAlgoBase<wrappingType, size_type> circular;
-    static_assert(circular::elementsForMask(circular::maskForElements(ELEMENTS)) >= ELEMENTS);
+    static_assert(circular::elementsForMask(
+                      circular::maskForElements(ELEMENTS)) >= ELEMENTS);
 
     static constexpr size_type MASK = circular::maskForElements(ELEMENTS);
 
-    static constexpr size_type elements() { return circular::elementsForMask(MASK); }
+    static constexpr size_type elements() {
+      return circular::elementsForMask(MASK);
+    }
 
     [[nodiscard]] static constexpr size_type wrapped(size_type to_wrap) {
       return circular::wrapped(to_wrap, MASK);
@@ -245,7 +252,6 @@ struct CircularBase {
       return circular::diff(hi, lo, MASK);
     }
   };
-
 };
 
 typedef CircularAlgoBase<WrappingType::BIT_MASK, size_t> CircularMasked;

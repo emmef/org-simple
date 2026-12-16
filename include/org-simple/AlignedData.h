@@ -174,46 +174,12 @@ public:
   typedef std::vector<Type, AlignedAllocator<Type, ALIGNMENT>> Base;
   typedef AlignedType<Type, ALIGNMENT> Alignment;
 
+  template <typename... Args>
+  AlignedVector(Args... args) : std::vector<Type, AlignedAllocator<Type, ALIGNMENT>>(args...) {}
+
   AlignedVector() = default;
-
-  AlignedVector(Base::size_type length, const Base::value_type &value)
-      : Base(length, value) {}
-
-  template <class Alloc>
-  AlignedVector(const std::vector<typename Base::value_type, Alloc> &source)
-      : Base(source) {}
-
-  AlignedVector(AlignedVector &&original) noexcept = default;
-
-  AlignedVector &operator=(const AlignedVector &source) {
-    Base::operator=(source);
-    return *this;
-  }
-
-  AlignedVector &operator=(AlignedVector &&original) {
-    Base::operator=(static_cast<Base>(original));
-    return *this;
-  }
-
-  AlignedVector &
-  operator=(std::initializer_list<typename Base::value_type> list) {
-    Base::operator=(list);
-    return *this;
-  }
-
-  void assign(Base::size_type count, const Base::value_type &value) {
-    Base::assign(count, value);
-  }
-
-  template <typename _InputIterator,
-            typename = std::_RequireInputIter<_InputIterator>>
-  void assign(_InputIterator first, _InputIterator last) {
-    Base::assign(first, last);
-  }
-
-  void assign(std::initializer_list<typename Base::value_type> list) {
-    Base::assign(list);
-  }
+  AlignedVector(const AlignedVector &) = default;
+  AlignedVector(AlignedVector &&) noexcept = default;
 
   Base::pointer data() noexcept {
     return std::assume_aligned<Alignment::alignment>(Base::data());

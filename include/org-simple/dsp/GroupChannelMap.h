@@ -160,7 +160,7 @@ struct GroupChannelMap : private GroupChannelMapData<GROUPS, CHANNELS> {
 
 /**
  * Defines a topology with a maximum number of \c MAX_GROUPS groups that map a
- * total of \c MAX_SIZE channels consecutively.
+ * total of \c MAX_CHANNELS channels consecutively.
  * The topology aims to prepare a lot of logic compile-time.
  * @tparam MAX_GROUPS
  * @tparam MAX_CHANNELS
