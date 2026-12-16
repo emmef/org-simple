@@ -25,7 +25,6 @@
 #include <cmath>
 #include <org-simple/Index.h>
 #include <org-simple/ZeroNonNormal.h>
-#include <org-simple/Array.h>
 
 namespace org::simple::dsp {
 
