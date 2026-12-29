@@ -31,7 +31,7 @@ namespace org::simple::text {
  * Describes state of the filtering, that tells the caller of a filter what to
  * do.
  */
-enum class InputFilterResult {
+enum class InputStreamResult {
   /**
    * The filtered result can be treated as valid and, say, returned.
    */
@@ -48,6 +48,9 @@ enum class InputFilterResult {
   Stop
 };
 
+// Keep existing filters source-compatible with the previous name.
+using InputFilterResult = InputStreamResult;
+
 template <typename C> class StreamFilter {
 public:
   /**
@@ -55,11 +58,11 @@ public:
    * Additional input can be read from the stream provided in {@code input}.
    *
    * @param result The result that can be written, which should only happen if
-   * {@code TextFilterResult::True} is returned.
+   * {@code InputStreamResult::Ok} is returned.
    * @param input The input stream that can be used to read ahead.
    * @return What the caller of the filter should do next.
    */
-  virtual InputFilterResult filter(C &result) = 0;
+  virtual InputStreamResult filter(C &result) = 0;
 
   virtual ~StreamFilter() = default;
 
@@ -67,7 +70,7 @@ public:
     template <class X>
     requires(
         std::is_same_v<
-            InputFilterResult,
+            InputStreamResult,
             decltype(std::declval<X>().filter(
                 std::declval<C &>()))>) static constexpr bool substFilter(X *) {
       return true;
@@ -137,9 +140,9 @@ requires(canApplyFilterOnStream<F, S, C>) static bool applyInputFilter(
       }
     }
     switch (filter.filter(result)) {
-    case InputFilterResult::Ok:
+    case InputStreamResult::Ok:
       return true;
-    case InputFilterResult::GetNext:
+    case InputStreamResult::GetNext:
       break;
     default:
       return false;

@@ -141,26 +141,26 @@ public:
 
   const QuoteState<C> *operator->() const { return this; }
 
-  InputFilterResult filter(C &result) override {
+  InputStreamResult filter(C &result) override {
     bool inQuote = this->inQuote();
     this->probe(result);
     if (inEscape) {
       inEscape = false;
       if (this->test(result)) {
-        return InputFilterResult::Ok;
+        return InputStreamResult::Ok;
       } else {
         replay << result;
         result = this->getEscapeCharacter();
-        return InputFilterResult::Ok;
+        return InputStreamResult::Ok;
       }
     }
     if (inQuote != this->inQuote()) {
-      return InputFilterResult::GetNext;
+      return InputStreamResult::GetNext;
     } else if (this->isEscaped()) {
       inEscape = true;
-      return InputFilterResult::GetNext;
+      return InputStreamResult::GetNext;
     } else {
-      return InputFilterResult::Ok;
+      return InputStreamResult::Ok;
     }
   }
 
