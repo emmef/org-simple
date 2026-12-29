@@ -11,10 +11,22 @@ static constexpr const char *singleLineComment = "//";
 static constexpr const char *blockComment = "/*";
 static constexpr const char *symmetricQuotes = "\"'";
 
+using BaseStream = org::simple::text::CommentStream<char>;
+
+template <class S>
+concept HasPublicState = requires(const S &stream) { stream.state(); };
+
+static_assert(!HasPublicState<BaseStream>);
+
+struct InspectableStream : BaseStream {
+  using BaseStream::BaseStream;
+  using BaseStream::state;
+};
+
 class CommentStream {
   org::simple::text::StringInputStream<char> input;
   org::simple::text::InputCollector<char> collector;
-  org::simple::text::CommentStream<char> stream;
+  InspectableStream stream;
   size_t l;
 
 public:
@@ -49,6 +61,24 @@ public:
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(org_simple_util_BlockAndLineComment_Tests)
+
+BOOST_AUTO_TEST_CASE(testQuoteConfigStartsAnIndependentState) {
+  using QuoteState = org::simple::text::QuoteState<char>;
+  org::simple::text::StringInputStream<char> input("'!");
+  BaseStream stream(input, singleLineComment, blockComment, 0,
+                    QuoteState::Config("'", '!'));
+  char c;
+  BOOST_REQUIRE(stream.get(c));
+  BOOST_REQUIRE(stream.get(c));
+
+  QuoteState next(stream.getQuoteConfig());
+  BOOST_CHECK(!next.inQuote());
+  BOOST_CHECK(!next.isEscaped());
+  next.probe('\'');
+  BOOST_CHECK(next.inQuote());
+  next.probe('!');
+  BOOST_CHECK(next.isEscaped());
+}
 
 BOOST_AUTO_TEST_CASE(testNoCommentIdentical) {
   CommentStream stream("This is a text without a block-comment");

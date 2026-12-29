@@ -151,7 +151,7 @@ template <typename C> class KeyValueConfig {
            const Positions *positions, bool ignoreErrors_,
            KeyReader<C> &keyReader_, ValueReader<C> &valueReader_)
         : pos(positions), newlineTokenizedStream(commentStream),
-          quoteStateFilter(commentStream.state().getConfig()),
+          quoteStateFilter(commentStream.getQuoteConfig()),
           quoteFilteredStream(quoteStateFilter, newlineTokenizedStream),
           quoteTokenizedStream(quoteFilteredStream, &predicate),
           keyReader(keyReader_), valueReader(valueReader_),

@@ -299,6 +299,11 @@ public:
 
   void reset() { quoteState.reset(); }
 
+  typename QuoteState<T>::Config getQuoteConfig() const {
+    return quoteState.getConfig();
+  }
+
+protected:
   const QuoteState<T> &state() const { return quoteState; }
 };
 
