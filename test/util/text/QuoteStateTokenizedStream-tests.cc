@@ -11,7 +11,7 @@
 typedef char character;
 using Filter = org::simple::text::QuoteStateFilter<character>;
 using Predicate = org::simple::Predicate<character>;
-using Result = org::simple::text::InputFilterResult;
+using Result = org::simple::text::InputStreamResult;
 using Stream = org::simple::text::InputStream<character>;
 using StringStream = org::simple::text::StringInputStream<character>;
 using FilteredStream = org::simple::text::QuoteFilteredStream<character>;

@@ -41,31 +41,31 @@ public:
     return false;
   }
 
-  InputFilterResult filter(C &c) final {
+  InputStreamResult filter(C &c) final {
     if (state == State::ReturnNext) {
       state = State::Normal;
-      return InputFilterResult::Ok;
+      return InputStreamResult::Ok;
     }
     if (state == State::Normal) {
       if (c == '\\') {
         state = State::Marked;
-        return InputFilterResult::GetNext;
+        return InputStreamResult::GetNext;
       } else {
-        return InputFilterResult::Ok;
+        return InputStreamResult::Ok;
       }
     }
     if (state == State::Marked) {
       if (c == '\n') {
         state = State::Normal;
-        return InputFilterResult::GetNext;
+        return InputStreamResult::GetNext;
       } else {
         next = c;
         state = State::ReturnNext;
         c = '\\';
-        return InputFilterResult::Ok;
+        return InputStreamResult::Ok;
       }
     }
-    return InputFilterResult::Ok;
+    return InputStreamResult::Ok;
   }
 };
 

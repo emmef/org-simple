@@ -33,22 +33,22 @@ template <typename C> class UnixNewLineFilter : public StreamFilter<C> {
 public:
   void reset() { *this = {}; }
 
-  InputFilterResult filter(C &result) final {
+  InputStreamResult filter(C &result) final {
     if (result == '\n') {
       if (lastCR) {
         lastCR = false;
-        return InputFilterResult::GetNext;
+        return InputStreamResult::GetNext;
       } else {
         result = '\n';
-        return InputFilterResult::Ok;
+        return InputStreamResult::Ok;
       }
     } else if (result == '\r') {
       lastCR = true;
       result = '\n';
-      return InputFilterResult::Ok;
+      return InputStreamResult::Ok;
     } else {
       lastCR = false;
-      return InputFilterResult::Ok;
+      return InputStreamResult::Ok;
     }
   }
 };

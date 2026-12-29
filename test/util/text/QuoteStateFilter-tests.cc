@@ -9,7 +9,7 @@
 typedef char character;
 using QuoteState = org::simple::text::QuoteState<character>;
 using Filter = org::simple::text::QuoteStateFilter<character>;
-using Result = org::simple::text::InputFilterResult;
+using Result = org::simple::text::InputStreamResult;
 using Stream = org::simple::text::InputStream<character>;
 template <typename S>
 using FilteredStream = org::simple::text::QuoteFilteredStream<character , S>;
